@@ -83,7 +83,7 @@ drives the built package in a real Firefox. Both are documented in
 [Build Targets](./build-targets.md), including why the page-level checks need a
 signed-in profile.
 
-`pnpm publish:amo --validate-only` puts a candidate package through AMO's own
+`mise run amo -- --validate-only` puts a candidate package through AMO's own
 validator without submitting it. An upload on its own creates no listing and
 does not claim the add-on id, so it is safe to run against a package that will
 never be released.

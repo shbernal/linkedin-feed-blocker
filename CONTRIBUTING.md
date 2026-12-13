@@ -129,7 +129,9 @@ and it is the one whose breakage is hardest to notice.
 Releases are cut by a maintainer. Publishing a GitHub Release submits to both
 the Chrome Web Store and addons.mozilla.org;
 [docs/ci-release-flow.md](./docs/ci-release-flow.md) has the workflows and the
-GitHub, GCP and Mozilla configuration they need. To build the packages locally:
+GitHub, GCP and Mozilla configuration they need. The repository holds no
+credentials: the AMO key pair comes from fnox through `mise run amo`. To build
+the packages locally:
 
 ```sh
 pnpm package:chrome     # release/linkedin-feed-blocker-<version>.zip
