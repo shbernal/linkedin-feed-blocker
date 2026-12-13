@@ -20,7 +20,7 @@ const TRANSPARENT_GIF =
  * one. Notifications is shown without a badge, which is how an item with
  * nothing pending renders.
  */
-export const TOP_BAR_BODY = `
+const TOP_BAR_BODY = `
 <header>
   <div data-testid="primary-nav">
     <nav>
@@ -79,7 +79,7 @@ export const TOP_BAR_BODY = `
  * Here the badge is a sibling of the icon inside the link, and the link's
  * destination is what names the item.
  */
-export const CLASSIC_TOP_BAR_BODY = `
+const CLASSIC_TOP_BAR_BODY = `
 <header id="global-nav" class="global-nav">
   <nav class="global-nav__nav" aria-label="Primary Navigation">
     <ul class="global-nav__primary-items">
@@ -176,7 +176,7 @@ export const FEED_BODY = `
  * it. The section before the preview is what proves the suggestion rule is an
  * ordering check and not "every auto-component section".
  */
-export const NETWORK_GROW_BODY = `
+const NETWORK_GROW_BODY = `
 <main class="scaffold-layout__main">
   <section aria-label="Primary content">
     <section id="network-before-invitations" componentkey="auto-component-0">
@@ -216,7 +216,7 @@ export const NETWORK_GROW_BODY = `
  * `/jobs/view/<id>/`: a single job posting. The rail markup is the real
  * `aside` with LinkedIn's classes, avatars and tracking tokens removed.
  */
-export const JOB_VIEW_BODY = `
+const JOB_VIEW_BODY = `
 <main id="job-details">
   <h1>Forward Deployed Engineer (AI Solutions)</h1>
   <p>Paris, Île-de-France, France</p>
@@ -267,7 +267,7 @@ export const JOB_VIEW_BODY = `
  * feed selectors would match, so a route-gating regression fails here instead
  * of on a real page.
  */
-export const JOBS_BODY = `
+const JOBS_BODY = `
 <div class="scaffold-layout__inner">
   <main class="scaffold-layout__main">
     <h1>Jobs</h1>

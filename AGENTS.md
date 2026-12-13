@@ -38,6 +38,8 @@ Use `pnpm`, following the `packageManager` field in `package.json`.
   `pnpm build:firefox` creates the Gecko build in `dist-firefox/`.
 - `pnpm lint` runs oxlint over the source tree; `pnpm lint:fix` applies the
   fixes it can make on its own.
+- `pnpm knip` reports exports nothing imports, unreachable files and unused
+  dependencies. `knip.json` declares the entry points.
 - `pnpm lint:firefox` builds the Gecko target and runs `web-ext lint` over it.
 - `pnpm validate:firefox` drives the Gecko build in a real Firefox over
   WebDriver BiDi. Set `FIREFOX_BINARY` to run it against Zen.
@@ -53,7 +55,7 @@ Use `pnpm`, following the `packageManager` field in `package.json`.
 - `pnpm preview` previews the Vite build.
 
 For docs-only changes, run `pnpm format` over the touched markdown files. For source, manifest, popup, content-script, background, settings, icon,
-or packaging changes, run at least `pnpm format`, `pnpm lint`,
+or packaging changes, run at least `pnpm format`, `pnpm lint`, `pnpm knip`,
 `pnpm typecheck`, `pnpm test:coverage`, `pnpm build`, `pnpm e2e`, and
 `pnpm lint:firefox`.
 

@@ -21,7 +21,7 @@ const isJobViewRoute = (pathname: string) => {
  * toggles, and a shortcut press on an unclaimed route should stay inert rather
  * than silently flipping the top bar.
  */
-export const GLOBAL_SECTIONS: PageSection[] = ['navBadges', 'navPremium']
+const GLOBAL_SECTIONS: PageSection[] = ['navBadges', 'navPremium']
 
 /**
  * Sections the extension is allowed to touch on a given path. Anything not

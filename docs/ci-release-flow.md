@@ -23,10 +23,12 @@ The `validate` job:
 5. Runs `pnpm format`.
 6. Runs `pnpm lint` with `--format github`, so a finding renders as an inline
    annotation on the pull request rather than a line in the log.
-7. Runs `pnpm typecheck`.
-8. Runs `pnpm test:coverage`.
-9. Runs `pnpm build`.
-10. Runs `pnpm lint:firefox`, which builds the Gecko target and runs `web-ext`'s
+7. Runs `pnpm knip`, which fails on an export nothing imports, a file nothing
+   reaches, or a dependency nothing uses. `knip.json` declares the entry points.
+8. Runs `pnpm typecheck`.
+9. Runs `pnpm test:coverage`.
+10. Runs `pnpm build`.
+11. Runs `pnpm lint:firefox`, which builds the Gecko target and runs `web-ext`'s
     static checks over it. Zero errors is the bar; the expected warnings are
     listed in [Build Targets](./build-targets.md).
 
@@ -240,6 +242,7 @@ listed above. Nothing local reads them.
    ```sh
    pnpm format
    pnpm lint
+   pnpm knip
    pnpm typecheck
    pnpm test:coverage
    pnpm build
