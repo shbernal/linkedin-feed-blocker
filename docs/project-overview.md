@@ -31,6 +31,7 @@ The extension is built with Vite, React, TypeScript, and `@crxjs/vite-plugin`.
 | Path                               | What lives there                                                                              |
 | ---------------------------------- | --------------------------------------------------------------------------------------------- |
 | `manifest.config.ts`               | the MV3 manifest; reads the version from `package.json` and switches on `EXT_TARGET`          |
+| `knip.json`                        | the entry points the dead-code check starts from                                              |
 | `mise.toml`                        | the Node version, and the task that hands the AMO key pair from fnox to `pnpm publish:amo`    |
 | `vite.config.ts`                   | output directory and dev-server CORS origin, on the same variable                             |
 | `src/background/service-worker.ts` | the keyboard command, and the binding mirror the content script reads                         |

@@ -59,7 +59,7 @@ const pickStorageValues = (values: StorageValues, keys: StorageKeys) => {
   )
 }
 
-export const createChromeMock = () => {
+const createChromeMock = () => {
   const values: StorageValues = {}
   const storageChanged = createChromeEvent<StorageChangedArgs>()
   const runtimeMessage = createChromeEvent<RuntimeMessageArgs, boolean>()
@@ -157,7 +157,7 @@ export const createChromeMock = () => {
   }
 }
 
-export type ChromeMock = ReturnType<typeof createChromeMock>
+type ChromeMock = ReturnType<typeof createChromeMock>
 
 let currentChromeMock: ChromeMock | null = null
 

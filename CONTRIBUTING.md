@@ -60,21 +60,21 @@ serves that day. [docs/testing.md](./docs/testing.md) covers all of it.
 
 ## What to run
 
-| If you touched                                 | Run                                                             |
-| ---------------------------------------------- | --------------------------------------------------------------- |
-| documentation only                             | `pnpm format`                                                   |
-| `src/`, `manifest.config.ts`, `vite.config.ts` | the full gate below                                             |
-| `scripts/`                                     | the full gate, plus the script's own `--help`                   |
-| `tests/`, `e2e/`, `src/**/*.test.*`            | `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage`, `pnpm e2e` |
-| the manifest, or anything Gecko-shaped         | the full gate, plus `pnpm validate:firefox`                     |
-| `src/content/selectors.ts` or the fixtures     | the full gate, plus `pnpm e2e:real` if you have a session       |
-| `store/logo.svg` or the promo tile source      | `pnpm icons --check`, and judge the result at 16px              |
-| `scripts/publish-amo.mjs` or `amo/`            | the full gate, plus `pnpm publish:amo --dry-run`                |
+| If you touched                                 | Run                                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| documentation only                             | `pnpm format`                                                                |
+| `src/`, `manifest.config.ts`, `vite.config.ts` | the full gate below                                                          |
+| `scripts/`                                     | the full gate, plus the script's own `--help`                                |
+| `tests/`, `e2e/`, `src/**/*.test.*`            | `pnpm lint`, `pnpm knip`, `pnpm typecheck`, `pnpm test:coverage`, `pnpm e2e` |
+| the manifest, or anything Gecko-shaped         | the full gate, plus `pnpm validate:firefox`                                  |
+| `src/content/selectors.ts` or the fixtures     | the full gate, plus `pnpm e2e:real` if you have a session                    |
+| `store/logo.svg` or the promo tile source      | `pnpm icons --check`, and judge the result at 16px                           |
+| `scripts/publish-amo.mjs` or `amo/`            | the full gate, plus `pnpm publish:amo --dry-run`                             |
 
 The full gate is what both CI jobs run:
 
 ```sh
-pnpm format && pnpm lint && pnpm typecheck && pnpm test:coverage &&
+pnpm format && pnpm lint && pnpm knip && pnpm typecheck && pnpm test:coverage &&
   pnpm build && pnpm e2e && pnpm lint:firefox
 ```
 

@@ -37,6 +37,12 @@ jobs:
       - name: Lint
         run: pnpm lint --format github
 
+      # Exports nothing imports, files nothing reaches, and dependencies nothing
+      # uses. The entry points are declared in knip.json, since an extension's
+      # are its manifest's and its HTML's, not package.json's.
+      - name: Dead code
+        run: pnpm knip
+
       # `tsc -b` covers the extension, the Node-side config and source guards,
       # and the Playwright harness in one pass through the project references.
       - name: Typecheck

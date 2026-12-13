@@ -37,6 +37,10 @@ behaviour. Its configuration and the reason behind each suppression live in
 - `pnpm build` writes the unpacked extension to `dist/`.
 - `pnpm lint` runs oxlint over the source tree. `pnpm lint:fix` applies the
   fixes it can make on its own. CI runs the first with `--format github`.
+- `pnpm knip` fails on an export nothing imports, a file nothing reaches, or a
+  dependency nothing uses. `knip.json` lists the entry points: the two manifest
+  entries, the popup's `main.tsx`, the scripts, and every test and spec. CI
+  runs it after `pnpm lint`.
 - `pnpm dev:chrome [url]` builds and opens `dist/` in a real Chromium on a
   throwaway profile.
 - `pnpm dev:firefox [url]` and `pnpm dev:zen [url]` build and install
