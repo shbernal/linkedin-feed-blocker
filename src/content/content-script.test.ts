@@ -338,6 +338,46 @@ describe('the in-page shortcut fallback', () => {
     expect(isHidden('#main-feed')).toBe(false)
     expect(sendResponse).toHaveBeenCalledWith({ success: true })
   })
+
+  // The same press in the other order: the relayed command lands first and the
+  // keydown follows. Which order happens is up to the browser.
+  it('suppresses a keydown that follows the relayed command', async () => {
+    await loadContentScript()
+
+    sendRuntimeMessage({ action: 'toggleCurrentPageBlock' })
+    expect(isHidden('#main-feed')).toBe(false)
+    const afterCommand = storedSettings()
+
+    const event = pressKey({ code: 'Digit7', ctrlKey: true, shiftKey: true })
+
+    expect(isHidden('#main-feed')).toBe(false)
+    expect(storedSettings()).toEqual(afterCommand)
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it('answers a second press by the same path inside the window', async () => {
+    await loadContentScript()
+
+    pressKey({ code: 'Digit7', ctrlKey: true, shiftKey: true })
+    expect(isHidden('#main-feed')).toBe(false)
+
+    pressKey({ code: 'Digit7', ctrlKey: true, shiftKey: true })
+
+    expect(isHidden('#main-feed')).toBe(true)
+  })
+
+  it('answers the other path once the window has passed', async () => {
+    vi.useFakeTimers()
+    await loadContentScript()
+
+    pressKey({ code: 'Digit7', ctrlKey: true, shiftKey: true })
+    expect(isHidden('#main-feed')).toBe(false)
+
+    vi.advanceTimersByTime(500)
+    sendRuntimeMessage({ action: 'toggleCurrentPageBlock' })
+
+    expect(isHidden('#main-feed')).toBe(true)
+  })
 })
 
 describe('the mutation observer', () => {

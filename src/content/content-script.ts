@@ -26,7 +26,13 @@ type ToggleCurrentPageBlockMessage = {
   action: 'toggleCurrentPageBlock'
 }
 
+// The shortcut can reach this script twice for one press: as the in-page
+// keydown and as the background script's relay of the browser command. A toggle
+// records which path it came by, and the other path is dropped inside the
+// window, in either order. Two presses by the same path are two presses.
 const SHORTCUT_DUPLICATE_WINDOW_MS = 500
+
+type ShortcutPath = 'keydown' | 'command'
 
 // LinkedIn streams the feed in, so a re-apply is scheduled rather than run per
 // mutation. One pending timer at a time collapses a burst of DOM churn into a
@@ -38,7 +44,7 @@ let toggleShortcut: ParsedShortcut | null = resolveToggleShortcut(undefined)
 let observer: MutationObserver | null = null
 let reapplyTimeoutId: number | null = null
 let readyFallbackTimeoutId: number | null = null
-let lastShortcutToggleAt = 0
+let lastShortcutToggle: { at: number; path: ShortcutPath } | null = null
 
 const isUpdateSettingsMessage = (
   message: unknown,
@@ -126,13 +132,20 @@ const toggleCurrentPageBlock = () => {
   return true
 }
 
-const toggleCurrentPageBlockFromShortcut = () => {
-  lastShortcutToggleAt = Date.now()
-  return toggleCurrentPageBlock()
+const toggleCurrentPageBlockFromShortcut = (path: ShortcutPath) => {
+  const toggled = toggleCurrentPageBlock()
+  if (toggled) {
+    lastShortcutToggle = { at: Date.now(), path }
+  }
+  return toggled
 }
 
-const wasRecentlyToggledByShortcut = () => {
-  return Date.now() - lastShortcutToggleAt < SHORTCUT_DUPLICATE_WINDOW_MS
+const isEchoOfLastToggle = (path: ShortcutPath) => {
+  return (
+    lastShortcutToggle !== null &&
+    lastShortcutToggle.path !== path &&
+    Date.now() - lastShortcutToggle.at < SHORTCUT_DUPLICATE_WINDOW_MS
+  )
 }
 
 const isTextInputTarget = (target: EventTarget | null) => {
@@ -158,7 +171,13 @@ const onKeyDown = (event: KeyboardEvent) => {
     return
   }
 
-  if (toggleCurrentPageBlockFromShortcut()) {
+  if (isEchoOfLastToggle('keydown')) {
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
+
+  if (toggleCurrentPageBlockFromShortcut('keydown')) {
     event.preventDefault()
     event.stopPropagation()
   }
@@ -176,12 +195,12 @@ const onRuntimeMessage: Parameters<
   }
 
   if (isToggleCurrentPageBlockMessage(message)) {
-    if (wasRecentlyToggledByShortcut()) {
+    if (isEchoOfLastToggle('command')) {
       sendResponse({ success: true })
       return false
     }
 
-    sendResponse({ success: toggleCurrentPageBlock() })
+    sendResponse({ success: toggleCurrentPageBlockFromShortcut('command') })
     return false
   }
 
