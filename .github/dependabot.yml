@@ -8,6 +8,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # pnpm-workspace.yaml refuses a version younger than a day, even from the
+    # lockfile, so a pull request proposing one would fail its own install.
+    cooldown:
+      default-days: 1
     groups:
       # react and react-dom refuse to run unless their versions match exactly,
       # so they have to move in the same pull request.
