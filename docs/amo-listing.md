@@ -287,7 +287,7 @@ manifest names has been moved or deleted.
 
 ### Repairing a live listing
 
-`pnpm publish:amo --assets-only` applies the icon, and with `--sync-previews` the
+`mise run amo -- --assets-only` applies the icon, and with `--sync-previews` the
 previews, to the add-on that already exists. It uploads no package and creates no
 version, which is what makes it usable between releases. AMO accepts both while a
 version sits in review, since they are add-on metadata rather than version

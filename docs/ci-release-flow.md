@@ -126,7 +126,7 @@ The whole of step 8 has run from Actions, on 0.3.0: authenticate, upload,
 validate, create the version, attach the source, apply the listing icon, write
 the lock. A failure in any of it is a regression rather than an untried path.
 
-`pnpm publish:amo --check` re-proves the credentials on their own. It makes one
+`mise run amo -- --check` re-proves the credentials on their own. It makes one
 authenticated `GET` and prints the account it resolved to; nothing is uploaded.
 
 **A successful AMO release ends in review, not live.** A listed version is
@@ -212,6 +212,23 @@ repositories cannot use the Chrome Web Store service account through this trust
 path. The same provider is shared with the adjacent TikTok blocker, so keep both
 repositories in the condition when updating it.
 
+## Local credentials
+
+The repository holds no credentials. `MOZILLA_ADDON_JWT_ISSUER` and
+`MOZILLA_ADDON_JWT_SECRET`, the same pair as the GitHub secrets above, live in
+the global fnox store. `mise.toml` defines one task that hands them to
+`pnpm publish:amo` and to nothing else:
+
+```sh
+mise run amo -- --check
+```
+
+Arguments after `--` go to the script. `--dry-run` reads no credentials, so
+`pnpm publish:amo --dry-run` works without the task as well.
+
+The Chrome Web Store and GCP identifiers exist only as the GitHub variables
+listed above. Nothing local reads them.
+
 ## Normal release procedure
 
 1. Update `package.json` to the next extension version.
@@ -252,7 +269,7 @@ Chrome Web Store rejects reused extension versions, and so does AMO, so every
 release must bump `package.json` before publishing.
 
 Syncing previews between releases is
-`pnpm publish:amo --assets-only --sync-previews`. Without `--assets-only` the
+`mise run amo -- --assets-only --sync-previews`. Without `--assets-only` the
 run submits a version first and answers `409 Version <version> already exists`,
 because the release has already created it.
 

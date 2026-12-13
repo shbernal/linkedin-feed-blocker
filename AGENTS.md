@@ -44,7 +44,9 @@ Use `pnpm`, following the `packageManager` field in `package.json`.
 - `pnpm package:chrome`, `pnpm package:firefox` and `pnpm package:source` write
   the release artifacts under `release/`.
 - `pnpm publish:amo` submits to addons.mozilla.org; `--dry-run` is the safe
-  form and uploads nothing.
+  form and uploads nothing. Every other form needs the AMO key pair: run it as
+  `mise run amo -- <flags>`, which takes the pair from fnox. The repository
+  holds no credentials.
 - `pnpm icons` re-renders the icon set and the promo tile from their SVG
   sources; `--check` reports drift without writing. It needs `rsvg-convert`.
 - `pnpm format` checks oxfmt formatting; `pnpm format:write` applies it.
