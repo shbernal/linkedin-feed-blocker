@@ -16,7 +16,7 @@ export default defineManifest({
   name: 'LinkedIn Feed Blocker',
   version: pkg.version,
   description: pkg.description,
-  permissions: ['activeTab', 'storage'],
+  permissions: ['storage'],
   host_permissions: ['*://*.linkedin.com/*'],
   // Gecko has no extension service workers, and crxjs reads the background
   // entry straight off this manifest rather than rewriting it per target, so

@@ -8,7 +8,7 @@ The body text under each heading is the answer itself and goes into a plain-text
 form field verbatim, so it stays free of Markdown: no backticks, emphasis, or
 lists. Headings are labels, not answers, and may keep their markup.
 
-Last reviewed against `manifest.config.ts` on 2026-09-23.
+Last reviewed against `manifest.config.ts` on 2026-12-13.
 
 ## Single purpose description
 
@@ -23,13 +23,6 @@ storage.
 
 ## Permission justifications
 
-### `activeTab`
-
-activeTab is used only after a user action from the popup or keyboard command to
-identify and message the currently active LinkedIn tab. This lets the extension
-apply the user's chosen blocking state to the page they are viewing without
-broad tab history access or background scanning of unrelated tabs.
-
 ### `storage`
 
 storage saves the user's local extension settings, including whether blocking is
@@ -43,3 +36,5 @@ Access to LinkedIn pages is required because the content script must run there
 to hide or restore selected feed, right-rail, top bar, job posting sidebar, and
 My Network recommendation sections. The extension checks routes and only applies
 blocking to supported LinkedIn surfaces. It does not run on non-LinkedIn sites.
+The same permission lets the keyboard command read the active tab's address, so
+it only messages the tab when that tab is a LinkedIn page.

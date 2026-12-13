@@ -10,7 +10,7 @@ The body text under each heading is the answer itself and goes into a plain-text
 form field verbatim, so it stays free of Markdown: no backticks, emphasis, or
 lists. Headings are labels, not answers, and may keep their markup.
 
-Last reviewed against `manifest.config.ts` on 2026-09-03.
+Last reviewed against `manifest.config.ts` on 2026-12-13.
 
 ## Declared data collection
 
@@ -30,7 +30,7 @@ other value. It is only correct while every one of the following holds.
 
 ## Basis for the `none` answer
 
-- The manifest requests `activeTab`, `storage`, and the host permission
+- The manifest requests `storage` and the host permission
   `*://*.linkedin.com/*`. Nothing else.
 - Outside tests, the extension calls only `storage.local` get/set plus
   `storage.onChanged`, `tabs.query` and `tabs.sendMessage`, `runtime.onMessage`
@@ -57,13 +57,6 @@ change before that ships. It is a user-facing promise, not a formality.
 
 Send these as reviewer notes if AMO asks why each permission is needed.
 
-### `activeTab`
-
-Used only after a user action from the popup or the keyboard command, to
-identify and message the currently active LinkedIn tab. It applies the user's
-chosen blocking state to the page they are looking at, without broad tab access
-or background scanning of unrelated tabs.
-
 ### `storage`
 
 Saves the user's local settings: whether blocking is enabled, and whether the
@@ -80,7 +73,9 @@ The content script must run on LinkedIn pages to find the Home feed, the Home
 right-rail widgets, the top bar notification dots and Premium link, the promo
 sidebar on job postings, and the My Network puzzle, Premium, and suggestion
 modules, and to hide or restore whichever of them the user has chosen to block.
-It runs on no other site.
+It runs on no other site. The same permission lets the keyboard command read the
+active tab's address, so it only messages the tab when that tab is a LinkedIn
+page.
 
 ## Review process
 
