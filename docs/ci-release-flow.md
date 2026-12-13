@@ -47,7 +47,10 @@ that regression; see
 `.github/dependabot.yml` opens weekly update pull requests for npm dependencies
 and GitHub Actions. Development dependencies are grouped into a single pull
 request, `react` and `react-dom` into another since React refuses to run when
-the two versions differ, with at most five open npm pull requests at a time. Both stores' review
+the two versions differ, with at most five open npm pull requests at a time. `pnpm-workspace.yaml` sets a
+strict one-day `minimumReleaseAge`, so pnpm refuses any version published less
+than a day ago, including one already in the lockfile, and Dependabot's npm
+cooldown waits out the same day before proposing it. Both stores' review
 processes flag stale bundled dependencies, so this keeps the shipped tree moving
 even when nothing else changes.
 

@@ -2,4 +2,9 @@ allowBuilds:
   esbuild: true
   spawn-sync: true
 
+# Supply-chain floor: a version must have been published for a day before pnpm
+# installs it. Strict applies the floor to versions already pinned in the
+# lockfile too, so a bump that lands too fresh stops a frozen install in CI
+# rather than slipping through. Wait out the day instead of routing around it.
+minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
