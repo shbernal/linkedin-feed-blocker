@@ -83,8 +83,10 @@ script.
 The content script also listens for the same focused-page shortcut directly.
 That page-level listener is the more reliable path on environments where
 Chrome's extension command dispatch does not fire for number-row shortcuts. It
-ignores editable fields and uses a short duplicate guard so a working Chrome
-command and the page-level listener do not double-toggle the page.
+ignores editable fields and uses a 500ms duplicate guard so a working Chrome
+command and the page-level listener do not double-toggle the page. A toggle
+records which of the two paths it came by, and the other path is dropped inside
+the window whichever arrives first. Two presses by the same path both count.
 
 Content scripts cannot read `chrome.commands`, so the background script resolves
 the live binding with `chrome.commands.getAll()` on every background start and
