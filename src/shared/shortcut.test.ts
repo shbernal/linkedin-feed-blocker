@@ -86,6 +86,8 @@ describe('parseShortcut', () => {
     expect(parseShortcut('MediaPlayPause')).toBeNull()
     expect(parseShortcut('Ctrl+A+B')).toBeNull()
     expect(parseShortcut('F13')).toBeNull()
+    expect(parseShortcut('+')).toBeNull()
+    expect(parseShortcut('++')).toBeNull()
   })
 })
 
@@ -97,6 +99,10 @@ describe('resolveToggleShortcut', () => {
     expect(resolveToggleShortcut('')).toEqual(fallback)
     expect(resolveToggleShortcut('   ')).toEqual(fallback)
     expect(resolveToggleShortcut(42)).toEqual(fallback)
+  })
+
+  it('matches nothing for a binding made only of separators', () => {
+    expect(resolveToggleShortcut('+')).toBeNull()
   })
 
   it('uses the mirrored binding when the user rebound the command', () => {

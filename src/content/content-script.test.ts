@@ -288,19 +288,30 @@ describe('the in-page shortcut fallback', () => {
     expect(isHidden('#main-feed')).toBe(false)
   })
 
-  it('stays out of the way while the user is typing', async () => {
-    await loadContentScript()
-    const input = document.createElement('input')
-    document.body.append(input)
+  it.each(['input', 'select', 'textarea', 'contenteditable'])(
+    'stays out of the way while the user is typing in a %s',
+    async kind => {
+      await loadContentScript()
+      const field =
+        kind === 'contenteditable'
+          ? document.createElement('div')
+          : document.createElement(kind)
+      if (kind === 'contenteditable') {
+        field.contentEditable = 'true'
+        // jsdom does not derive isContentEditable from the attribute.
+        Object.defineProperty(field, 'isContentEditable', { value: true })
+      }
+      document.body.append(field)
 
-    const event = pressKey(
-      { code: 'Digit7', ctrlKey: true, shiftKey: true },
-      input,
-    )
+      const event = pressKey(
+        { code: 'Digit7', ctrlKey: true, shiftKey: true },
+        field,
+      )
 
-    expect(isHidden('#main-feed')).toBe(true)
-    expect(event.defaultPrevented).toBe(false)
-  })
+      expect(isHidden('#main-feed')).toBe(true)
+      expect(event.defaultPrevented).toBe(false)
+    },
+  )
 
   it('does not claim the key on a route it cannot toggle', async () => {
     renderRoute('/jobs/')
@@ -362,6 +373,80 @@ describe('the mutation observer', () => {
     expect(applySpy.mock.calls.length).toBe(afterFirstBurst)
   })
 
+  // LinkedIn can render a target hidden and reveal it later by clearing its
+  // inline style. That is an attribute change, not an insertion.
+  it('blocks a target the page reveals after the first pass', async () => {
+    const feed = document.querySelector<HTMLElement>('#main-feed')!
+    feed.style.display = 'none'
+    await loadContentScript()
+    vi.useFakeTimers()
+    expect(feed).not.toHaveAttribute('data-ltfb-feed-hidden')
+
+    feed.style.display = ''
+    await vi.advanceTimersByTimeAsync(100)
+
+    expect(isHidden('#main-feed')).toBe(true)
+    expect(feed).toHaveAttribute('data-ltfb-feed-hidden')
+  })
+
+  // The extension's own writes are style mutations too. Hiding never looks
+  // like a reveal, and the one pass a restore schedules finds nothing to do.
+  it('settles after its own style writes', async () => {
+    await loadContentScript()
+    vi.useFakeTimers()
+    const applySpy = vi.spyOn(document, 'querySelectorAll')
+
+    sendRuntimeMessage({ action: 'updateSettings', settings: NOTHING_BLOCKED })
+    await vi.advanceTimersByTimeAsync(100)
+    const afterRestore = applySpy.mock.calls.length
+
+    await vi.advanceTimersByTimeAsync(1_000)
+
+    expect(isHidden('#main-feed')).toBe(false)
+    expect(applySpy.mock.calls.length).toBe(afterRestore)
+  })
+
+  it('ignores style changes that reveal nothing', async () => {
+    await loadContentScript()
+    vi.useFakeTimers()
+    const applySpy = vi.spyOn(document, 'querySelectorAll')
+
+    document.querySelector<HTMLElement>('#main-feed')!.style.color = 'red'
+    await vi.advanceTimersByTimeAsync(100)
+
+    expect(applySpy).not.toHaveBeenCalled()
+  })
+
+  it('folds an insertion into a pass that is already pending', async () => {
+    await loadContentScript()
+    vi.useFakeTimers()
+    const applySpy = vi.spyOn(document, 'querySelectorAll')
+
+    document.body.append(document.createElement('div'))
+    await vi.advanceTimersByTimeAsync(100)
+    const onePass = applySpy.mock.calls.length
+    applySpy.mockClear()
+
+    document.body.append(document.createElement('div'))
+    await vi.advanceTimersByTimeAsync(50)
+    document.body.append(document.createElement('div'))
+    await vi.advanceTimersByTimeAsync(100)
+
+    expect(onePass).toBeGreaterThan(0)
+    expect(applySpy.mock.calls.length).toBe(onePass)
+  })
+
+  it('ignores a mutation that only removes nodes', async () => {
+    await loadContentScript()
+    vi.useFakeTimers()
+    const applySpy = vi.spyOn(document, 'querySelectorAll')
+
+    document.querySelector('#right-rail-games')!.remove()
+    await vi.advanceTimersByTimeAsync(100)
+
+    expect(applySpy).not.toHaveBeenCalled()
+  })
+
   it('ignores mutations that add no elements', async () => {
     await loadContentScript()
     vi.useFakeTimers()
@@ -420,6 +505,15 @@ describe('the pre-paint gate', () => {
     await vi.advanceTimersByTimeAsync(READY_FALLBACK_MS)
 
     expect(isBlockingReady()).toBe(true)
+  })
+
+  it('leaves no fallback pending once the read has landed', async () => {
+    vi.useFakeTimers()
+
+    await loadContentScript()
+
+    expect(isBlockingReady()).toBe(true)
+    expect(vi.getTimerCount()).toBe(0)
   })
 
   it('is set by teardown, never cleared by it', async () => {
