@@ -141,7 +141,8 @@ Together they:
 - hide matched elements with `element.style.display = 'none'`, keeping the
   element's previous inline `display` as the managed attribute's value;
 - restore only elements previously marked with the managed data attribute, and
-  put that inline `display` back;
+  put that inline `display` back. A pass skips the restore query for a section
+  that has not blocked anything on the page; teardown queries every section;
 - react to popup messages and storage changes;
 - toggle the current supported route when the bound shortcut is pressed on a
   focused LinkedIn page outside editable fields;

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ExtensionSettings, PageSection } from '../shared/settings'
 import { getFixtureBody } from '../test/fixtures/linkedin'
 import { applySettings, clearAllBlocking } from './blocking'
@@ -159,6 +159,55 @@ describe('the home feed', () => {
       expect(isHidden(selector)).toBe(false)
     })
     expect(document.querySelectorAll('[data-ltfb-feed-hidden]')).toHaveLength(0)
+  })
+})
+
+describe('restoring', () => {
+  // A pass restores every section the route leaves off. One that never blocked
+  // anything on this page has nothing to find, so it is not queried.
+  it('skips the query for a section that never blocked here', () => {
+    renderRoute('/feed/')
+    applySettings(EVERYTHING_BLOCKED)
+    const querySpy = vi.spyOn(document, 'querySelectorAll')
+
+    applySettings(EVERYTHING_BLOCKED)
+
+    const queried = querySpy.mock.calls.map(([selector]) => selector)
+    for (const section of [
+      'networkPuzzle',
+      'networkPremium',
+      'networkSuggestions',
+      'jobSidebar',
+    ] as const) {
+      expect(queried).not.toContain(`[${HIDDEN_ATTR_BY_SECTION[section]}]`)
+    }
+    querySpy.mockRestore()
+  })
+
+  it('still restores a section that blocked before the route changed', () => {
+    renderRoute('/mynetwork/grow/')
+    applySettings(EVERYTHING_BLOCKED)
+    expect(hiddenBy('networkPuzzle')).not.toHaveLength(0)
+
+    window.history.replaceState({}, '', '/feed/')
+    applySettings(EVERYTHING_BLOCKED)
+
+    expect(hiddenBy('networkPuzzle')).toHaveLength(0)
+  })
+
+  // A replaced script instance can leave marks the current one never made.
+  it('restores marks it did not make on teardown', () => {
+    renderRoute('/feed/')
+    applySettings(NOTHING_BLOCKED)
+    element('#right-rail-games').setAttribute(
+      HIDDEN_ATTR_BY_SECTION.rightFeed,
+      '',
+    )
+    element('#right-rail-games').style.display = 'none'
+
+    clearAllBlocking()
+
+    expect(isHidden('#right-rail-games')).toBe(false)
   })
 })
 

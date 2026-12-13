@@ -4,7 +4,6 @@ import {
   ALL_SECTIONS,
   HIDDEN_ATTR_BY_SECTION,
   SECTION_TARGETS,
-  type SectionTarget,
 } from './selectors'
 
 // Hiding is tracked with a per-section managed attribute so restore only ever
@@ -26,8 +25,20 @@ const hideElement = (element: HTMLElement, hiddenAttr: string) => {
   element.style.display = 'none'
 }
 
-const hideTargets = (targets: readonly SectionTarget[], hiddenAttr: string) => {
-  targets.forEach(target => {
+// Sections that may have marked elements in the document. Every pass restores
+// the sections that are off or that the route does not claim, and most of them
+// never blocked anything on this page, so a section not in this set skips its
+// document-wide query. The set may over-report, never under-report. It starts
+// full, because a page can carry marks from a script instance that has since
+// been replaced. A section joins it whenever it blocks and leaves it only after
+// a query has restored everything it marked.
+const sectionsWithMarks = new Set<PageSection>(ALL_SECTIONS)
+
+const hideTargets = (section: PageSection) => {
+  const hiddenAttr = HIDDEN_ATTR_BY_SECTION[section]
+  sectionsWithMarks.add(section)
+
+  SECTION_TARGETS[section].forEach(target => {
     const selector = typeof target === 'string' ? target : target.selector
 
     document.querySelectorAll<HTMLElement>(selector).forEach(element => {
@@ -40,21 +51,27 @@ const hideTargets = (targets: readonly SectionTarget[], hiddenAttr: string) => {
   })
 }
 
-const showSection = (section: PageSection) => {
+const restoreSection = (section: PageSection) => {
   const hiddenAttr = HIDDEN_ATTR_BY_SECTION[section]
 
   document.querySelectorAll<HTMLElement>(`[${hiddenAttr}]`).forEach(element => {
     element.style.display = element.getAttribute(hiddenAttr) ?? ''
     element.removeAttribute(hiddenAttr)
   })
+
+  sectionsWithMarks.delete(section)
 }
 
-const applySectionBlocking = (section: PageSection) => {
-  hideTargets(SECTION_TARGETS[section], HIDDEN_ATTR_BY_SECTION[section])
+const showSection = (section: PageSection) => {
+  if (sectionsWithMarks.has(section)) {
+    restoreSection(section)
+  }
 }
 
+// Teardown queries every section regardless of the set: failing to restore is
+// the one failure that leaves LinkedIn broken for the user.
 export const clearAllBlocking = () => {
-  ALL_SECTIONS.forEach(showSection)
+  ALL_SECTIONS.forEach(restoreSection)
 }
 
 export const applySettings = (settings: ExtensionSettings) => {
@@ -66,6 +83,6 @@ export const applySettings = (settings: ExtensionSettings) => {
       return
     }
 
-    applySectionBlocking(section)
+    hideTargets(section)
   })
 }
