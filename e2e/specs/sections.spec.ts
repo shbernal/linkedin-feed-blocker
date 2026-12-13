@@ -66,7 +66,6 @@ test('blocks and restores the main feed column', async ({
   // element without one would restore nothing.
   await expect(page.locator('#main-feed')).toHaveAttribute(
     'data-ltfb-feed-hidden',
-    'true',
   )
   for (const selector of RIGHT_RAIL_IDS) {
     await expectVisible(page, selector)
@@ -77,7 +76,6 @@ test('blocks and restores the main feed column', async ({
   await expectVisible(page, '#main-feed')
   await expect(page.locator('#main-feed')).not.toHaveAttribute(
     'data-ltfb-feed-hidden',
-    'true',
   )
 })
 
@@ -96,9 +94,9 @@ test('blocks and restores every right-rail target', async ({
   for (const selector of RIGHT_RAIL_IDS) {
     await expect(page.locator(selector)).toBeHidden()
   }
-  await expect(
-    page.locator('[data-ltfb-right-feed-hidden="true"]'),
-  ).toHaveCount(RIGHT_RAIL_IDS.length)
+  await expect(page.locator('[data-ltfb-right-feed-hidden]')).toHaveCount(
+    RIGHT_RAIL_IDS.length,
+  )
 
   await seedSettings(NOTHING_BLOCKED)
 

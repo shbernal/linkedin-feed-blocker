@@ -136,8 +136,10 @@ Together they:
 
 - map each `PageSection` to a managed `data-ltfb-*` attribute;
 - map each section to one or more selector targets;
-- hide matched elements with `element.style.display = 'none'`;
-- restore only elements previously marked with the managed data attribute;
+- hide matched elements with `element.style.display = 'none'`, keeping the
+  element's previous inline `display` as the managed attribute's value;
+- restore only elements previously marked with the managed data attribute, and
+  put that inline `display` back;
 - react to popup messages and storage changes;
 - toggle the current supported route when the bound shortcut is pressed on a
   focused LinkedIn page outside editable fields;
