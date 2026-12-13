@@ -62,8 +62,8 @@ Rebind it at `chrome://extensions/shortcuts`, or from the gear menu in Firefox's
 ## Privacy
 
 Your settings stay in the browser's local extension storage. The extension
-makes no network requests, runs no backend, and asks only for `storage`,
-`activeTab`, and access to `linkedin.com`. The Firefox build declares that it
+makes no network requests, runs no backend, and asks only for `storage` and
+access to `linkedin.com`. The Firefox build declares that it
 collects no data.
 
 ## Status

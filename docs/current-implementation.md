@@ -8,8 +8,8 @@ content script.
 
 `manifest.config.ts` defines the Manifest V3 extension metadata. It reads the
 extension version from `package.json`, registers the background service worker,
-the LinkedIn content script, popup entry point, storage permission, active-tab
-permission, LinkedIn host permissions, keyboard command, and icons.
+the LinkedIn content script, popup entry point, storage permission, LinkedIn
+host permissions, keyboard command, and icons.
 
 The content script matches all `*.linkedin.com` pages, even though blocking is
 currently only useful on `/feed/` and `/mynetwork/grow/`.
