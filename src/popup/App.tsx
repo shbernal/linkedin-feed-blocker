@@ -5,6 +5,7 @@ import {
   deriveSettingsFromStorage,
   isAllPagesActive,
   LEGACY_ACTIVE_STORAGE_KEY,
+  normalizeSettings,
   type PageSection,
   setAllPages,
   syncActiveWithPages,
@@ -40,10 +41,12 @@ function App() {
         return
       }
 
+      // The same rebuild the content script runs, so the two cannot disagree.
+      // A cleared key keeps what is on screen rather than resetting it.
       setSettings(currentSettings =>
-        deriveSettingsFromStorage(
+        normalizeSettings(
           changes[SETTINGS_STORAGE_KEY].newValue,
-          currentSettings.active,
+          currentSettings,
         ),
       )
     }

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -208,6 +208,25 @@ describe('external changes', () => {
     })
 
     expect(await screen.findByLabelText('Block feed')).not.toBeChecked()
+  })
+
+  // Persisting what the popup shows would otherwise write a reset back over
+  // the choices the content script is still applying.
+  it('keeps per-section choices when the settings key is cleared', () => {
+    getChromeMock().storage.local.seed({
+      [SETTINGS_STORAGE_KEY]: { ...EVERYTHING_BLOCKED, rightFeed: false },
+    })
+    render(<App />)
+
+    act(() => {
+      getChromeMock().storage.onChanged.emit(
+        { [SETTINGS_STORAGE_KEY]: { newValue: undefined } },
+        'local',
+      )
+    })
+
+    expect(toggle('Block feed')).toBeChecked()
+    expect(toggle('Block right feed')).not.toBeChecked()
   })
 
   it('ignores writes to other keys and other areas', () => {
