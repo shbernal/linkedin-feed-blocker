@@ -20,8 +20,8 @@ export type SectionTarget =
       matches?: (element: HTMLElement) => boolean
     }
 
-const normalizeText = (value: string | null | undefined) => {
-  return (value ?? '').replace(/\s+/g, ' ').trim()
+const normalizeText = (value: string) => {
+  return value.replace(/\s+/g, ' ').trim()
 }
 
 const isMainNetworkContentSection = (element: HTMLElement) => {

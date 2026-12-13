@@ -61,7 +61,8 @@ The current blocking approach is deliberately simple and not very efficient.
 - The content script is injected on all LinkedIn pages, while the useful targets
   are currently only `/feed/`, `/mynetwork/grow/`, and `/jobs/view/<id>/`.
 - Blocking re-runs from a subtree-wide `MutationObserver`, which fires on any
-  element insertion anywhere on the page.
+  element insertion anywhere on the page and on any inline style change that
+  lifts a `display: none`.
 - Each run still re-queries every enabled selector group for the current
   supported route.
 - Hiding still happens from JavaScript, after the page has painted. A

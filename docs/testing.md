@@ -256,7 +256,8 @@ glob as the `.ts` suites.
   route gating.
 - `src/content/content-script.test.ts`: startup, storage changes, runtime
   messages, the in-page shortcut fallback and its duplicate-suppression window,
-  the coalescing mutation observer, and teardown.
+  the coalescing mutation observer and what it ignores, the pre-paint gate's
+  fallback timer, and teardown.
 - `src/background/service-worker.test.ts`: shortcut mirroring and the command
   path from event to active-tab message.
 - `src/popup/App.test.tsx`: loading, every switch, persistence, tab

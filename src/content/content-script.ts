@@ -209,6 +209,19 @@ const onStorageChanged: Parameters<
   applyCurrentSettings()
 }
 
+// A target LinkedIn renders with an inline `display: none` is stepped over
+// rather than adopted, so when the page later clears that style the target is
+// visible and unmarked. Only that transition schedules a pass: LinkedIn
+// rewrites inline styles constantly, and any other style change can neither
+// reveal a target nor need a re-apply.
+const revealsElement = (mutation: MutationRecord) => {
+  return (
+    /display:\s*none/.test(mutation.oldValue ?? '') &&
+    mutation.target instanceof HTMLElement &&
+    mutation.target.style.display !== 'none'
+  )
+}
+
 const setupObserver = () => {
   if (!document.body) {
     return
@@ -216,7 +229,15 @@ const setupObserver = () => {
 
   observer = new MutationObserver(mutations => {
     for (const mutation of mutations) {
-      if (mutation.type !== 'childList' || mutation.addedNodes.length === 0) {
+      if (mutation.type === 'attributes') {
+        if (revealsElement(mutation)) {
+          scheduleApply()
+          return
+        }
+        continue
+      }
+
+      if (mutation.addedNodes.length === 0) {
         continue
       }
 
@@ -232,10 +253,17 @@ const setupObserver = () => {
   observer.observe(document.body, {
     childList: true,
     subtree: true,
+    attributes: true,
+    attributeFilter: ['style'],
+    attributeOldValue: true,
   })
 }
 
 export const initContentScript = () => {
+  // Armed before the read, so a read that answers synchronously still finds a
+  // timer to cancel.
+  readyFallbackTimeoutId = window.setTimeout(finishStartup, READY_FALLBACK_MS)
+
   chrome.storage.local.get(
     [
       SETTINGS_STORAGE_KEY,
@@ -256,8 +284,6 @@ export const initContentScript = () => {
       finishStartup()
     },
   )
-
-  readyFallbackTimeoutId = window.setTimeout(finishStartup, READY_FALLBACK_MS)
 
   chrome.runtime.onMessage.addListener(onRuntimeMessage)
   chrome.storage.onChanged.addListener(onStorageChanged)

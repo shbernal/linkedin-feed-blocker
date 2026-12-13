@@ -143,12 +143,15 @@ Together they:
 - react to popup messages and storage changes;
 - toggle the current supported route when the bound shortcut is pressed on a
   focused LinkedIn page outside editable fields;
-- reapply blocking from a `MutationObserver` whose element-insertion callbacks
-  coalesce into a single re-apply scheduled 100ms out.
+- reapply blocking from a `MutationObserver` that schedules a single re-apply
+  100ms out, coalescing everything that arrives meanwhile. Two things schedule
+  it: an element inserted anywhere, and an inline style change that lifts a
+  `display: none`.
 
 An element LinkedIn itself already set to `display: none` is skipped rather than
 adopted, so disabling a section never reveals something the page meant to keep
-hidden.
+hidden. When LinkedIn later lifts that style, the observer sees the reveal and
+the next pass hides and marks the element like any other target.
 
 ### The pre-paint curtain
 
