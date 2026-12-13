@@ -45,7 +45,6 @@ test('popup changes reach an open LinkedIn page', async ({
   await expect(page.locator('#main-feed')).toHaveCSS('display', 'none')
   await expect(page.locator('#main-feed')).toHaveAttribute(
     'data-ltfb-feed-hidden',
-    'true',
   )
   await expect.poll(readSettings).toMatchObject({ active: true, feed: true })
 

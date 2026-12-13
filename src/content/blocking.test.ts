@@ -55,7 +55,7 @@ const isHidden = (selector: string) => {
 
 const hiddenBy = (section: PageSection) => {
   return Array.from(
-    document.querySelectorAll(`[${HIDDEN_ATTR_BY_SECTION[section]}="true"]`),
+    document.querySelectorAll(`[${HIDDEN_ATTR_BY_SECTION[section]}]`),
     node => node.id,
   ).sort()
 }
@@ -76,10 +76,7 @@ describe('the home feed', () => {
     applySettings(only('feed'))
 
     expect(isHidden('#main-feed')).toBe(true)
-    expect(element('#main-feed')).toHaveAttribute(
-      HIDDEN_ATTR_BY_SECTION.feed,
-      'true',
-    )
+    expect(element('#main-feed')).toHaveAttribute(HIDDEN_ATTR_BY_SECTION.feed)
     FEED_RIGHT_RAIL.forEach(selector => {
       expect(isHidden(selector)).toBe(false)
     })
@@ -122,6 +119,21 @@ describe('the home feed', () => {
 
     expect(hiddenBy('feed')).toEqual(['main-feed'])
     expect(hiddenBy('rightFeed')).toHaveLength(4)
+  })
+
+  // Unblocking is the recovery path, so it has to hand back the layout
+  // LinkedIn set inline rather than whatever the stylesheet says.
+  it('restores the inline display the page had set', () => {
+    element('#main-feed').style.display = 'flex'
+
+    applySettings(only('feed'))
+    expect(isHidden('#main-feed')).toBe(true)
+
+    applySettings(NOTHING_BLOCKED)
+    expect(element('#main-feed').style.display).toBe('flex')
+    expect(element('#main-feed')).not.toHaveAttribute(
+      HIDDEN_ATTR_BY_SECTION.feed,
+    )
   })
 
   // Adopting an element LinkedIn itself hid would mean revealing it on the

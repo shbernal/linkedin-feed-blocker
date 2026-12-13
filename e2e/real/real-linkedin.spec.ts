@@ -145,7 +145,7 @@ test.describe('real LinkedIn selector smoke', () => {
     await assertSignedIn(page)
 
     const feed = page.locator(feedSelector).first()
-    const hiddenFeedTargets = page.locator('[data-ltfb-feed-hidden="true"]')
+    const hiddenFeedTargets = page.locator('[data-ltfb-feed-hidden]')
 
     await expect(feed).toBeVisible({ timeout: smokeTimeout })
     await checkpointScreenshot(page, testInfo, 'linkedin-feed-unblocked')
@@ -180,7 +180,7 @@ test.describe('real LinkedIn selector smoke', () => {
     await assertSignedIn(page)
 
     const feed = page.locator(feedSelector).first()
-    const hiddenFeedTargets = page.locator('[data-ltfb-feed-hidden="true"]')
+    const hiddenFeedTargets = page.locator('[data-ltfb-feed-hidden]')
 
     await expect(feed).toBeVisible({ timeout: smokeTimeout })
     await page.bringToFront()
@@ -224,9 +224,7 @@ test.describe('real LinkedIn selector smoke', () => {
     await assertSignedIn(page)
 
     const puzzle = page.locator(networkPuzzleSelector).first()
-    const hiddenPuzzle = page.locator(
-      '[data-ltfb-network-puzzle-hidden="true"]',
-    )
+    const hiddenPuzzle = page.locator('[data-ltfb-network-puzzle-hidden]')
     const invitations = page
       .locator('section[componentkey="pending-invitations-preview"]')
       .first()
@@ -269,9 +267,7 @@ test.describe('real LinkedIn selector smoke', () => {
       .locator(networkPremiumSelector)
       .filter({ hasText: /premium/i })
       .first()
-    const hiddenPremium = page.locator(
-      '[data-ltfb-network-premium-hidden="true"]',
-    )
+    const hiddenPremium = page.locator('[data-ltfb-network-premium-hidden]')
     const invitations = page
       .locator('section[componentkey="pending-invitations-preview"]')
       .first()
@@ -331,7 +327,7 @@ test.describe('real LinkedIn selector smoke', () => {
 
     const suggestions = page.locator(networkSuggestionsSelector).first()
     const hiddenSuggestions = page.locator(
-      '[data-ltfb-network-suggestions-hidden="true"]',
+      '[data-ltfb-network-suggestions-hidden]',
     )
     const invitations = page
       .locator('section[componentkey="pending-invitations-preview"]')
